@@ -5,15 +5,15 @@
   "documents": 6,
   "averages": {
    "heading_f1": 1.0,
-   "heading_level_acc": 1.0,
+   "heading_level_acc": 0.972,
    "list_item_recall": 1.0,
    "reading_order": 1.0,
    "content_coverage": 1.0
   },
   "pdfua_compiled": "6/6",
   "cost_usd": 0.00401,
-  "seconds": 11.0,
-  "date": "2026-10-07 00:04"
+  "seconds": 11.3,
+  "date": "2026-10-07 00:09"
  },
  "per_document": {
   "synth_000": {
@@ -45,7 +45,7 @@
   },
   "synth_003": {
    "heading_f1": 1.0,
-   "heading_level_acc": 1.0,
+   "heading_level_acc": 0.8333333333333334,
    "list_item_recall": 1.0,
    "reading_order": 1.0,
    "content_coverage": 1.0,

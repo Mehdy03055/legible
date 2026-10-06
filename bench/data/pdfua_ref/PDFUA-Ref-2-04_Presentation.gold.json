@@ -1,0 +1,171 @@
+{
+ "source": "bench/data/pdfua_ref/PDFUA-Ref-2-04_Presentation.pdf",
+ "lang": "en",
+ "elements": [
+  {
+   "type": "paragraph",
+   "text": "DocEng 2019: More than just digital paper – hidden features of the PDF format"
+  },
+  {
+   "type": "paragraph",
+   "text": "Tagged PDF"
+  },
+  {
+   "type": "paragraph",
+   "text": "PDF Association Tutorial: More than just digital paper – hidden features of the PDF format"
+  },
+  {
+   "type": "paragraph",
+   "text": "Klaas Posselt"
+  },
+  {
+   "type": "figure",
+   "alt": "Logo PDF Association"
+  },
+  {
+   "type": "paragraph",
+   "text": "2019-09-23 www.pdfa.org"
+  },
+  {
+   "type": "heading",
+   "level": 1,
+   "text": "Topics"
+  },
+  {
+   "type": "list",
+   "ordered": false,
+   "items": [
+    "Short intro on accessibility and",
+    "Advantages of Tagged PDF",
+    "Future of Tagged PDF",
+    "How to get Tagged / accessible PDF?"
+   ]
+  },
+  {
+   "type": "heading",
+   "level": 1,
+   "text": "Short intro on accessibility and * * More info: PDF/UA in a Nutshell, https://www.pdfa.org/resource/pdfua-in-a-nutshell/"
+  },
+  {
+   "type": "list",
+   "ordered": false,
+   "items": [
+    "EQUAL access for ALL people",
+    "Forced by law and promoted by guidelines (Sect 508 [US], BITV [GER], WCAG [W3C], PDF/UA [ISO])",
+    "PDF-Tags (like in HTML) grant access"
+   ]
+  },
+  {
+   "type": "paragraph",
+   "text": "Example"
+  },
+  {
+   "type": "heading",
+   "level": 2,
+   "text": "Main rules:"
+  },
+  {
+   "type": "list",
+   "ordered": false,
+   "items": [
+    "All elements must be tagged, semantically appropriate",
+    "The logical reading order (order of tags) must be defined",
+    "All non text elements need text alternatives (description)"
+   ]
+  },
+  {
+   "type": "heading",
+   "level": 2,
+   "text": "More rules, e.g.:"
+  },
+  {
+   "type": "list",
+   "ordered": false,
+   "items": [
+    "All glyphs Unicode (€ ✓ ≠)",
+    "Document title defined and shown"
+   ]
+  },
+  {
+   "type": "heading",
+   "level": 1,
+   "text": "Advantages of Tagged PDF"
+  },
+  {
+   "type": "list",
+   "ordered": false,
+   "items": [
+    "Law conformance",
+    "In result for free: Reuse of content ( as Word, HTML; EPUB, … )"
+   ]
+  },
+  {
+   "type": "paragraph",
+   "text": "Example"
+  },
+  {
+   "type": "heading",
+   "level": 1,
+   "text": "Future of Tagged PDF"
+  },
+  {
+   "type": "list",
+   "ordered": false,
+   "items": [
+    "PDF 2.0 changed much (e.g. new tags)",
+    "Enhanced possibilities (Derivation algorithm ) * * Deriving HTML from PDF: an algorithm, https://www.pdfa.org/deriving-html-from-pdf-an-algorithm/"
+   ]
+  },
+  {
+   "type": "paragraph",
+   "text": "Example"
+  },
+  {
+   "type": "heading",
+   "level": 1,
+   "text": "How to get Tagged / accessible PDF?"
+  },
+  {
+   "type": "list",
+   "ordered": false,
+   "items": [
+    "Use the right tools",
+    "Basic knowledge for all participants (see ) pdfa.org * * E.g. Tagged PDF Best Practice Guide: Syntax, https://www.pdfa.org/resource/tagged-pdf-best-practice-guide-syntax/",
+    "I recommend: Don´t tag a PDF after it is generated"
+   ]
+  },
+  {
+   "type": "figure",
+   "alt": "cover book „Barrierefreie PDF-Dokuemnte erstellen“"
+  },
+  {
+   "type": "paragraph",
+   "text": "Thank you!"
+  },
+  {
+   "type": "paragraph",
+   "text": "Any questions?"
+  },
+  {
+   "type": "heading",
+   "level": 1,
+   "text": "Get in touch"
+  },
+  {
+   "type": "paragraph",
+   "text": "klaas.posselt@einmanncombo.de"
+  },
+  {
+   "type": "paragraph",
+   "text": "www.einmanncombo.de"
+  },
+  {
+   "type": "paragraph",
+   "text": "@einmanncombo"
+  },
+  {
+   "type": "paragraph",
+   "text": "linkedin.com/in/einmanncombo"
+  }
+ ]
+}

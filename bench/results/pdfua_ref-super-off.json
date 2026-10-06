@@ -1,0 +1,101 @@
+{
+ "summary": {
+  "model": "super",
+  "reasoning": "off",
+  "documents": 9,
+  "averages": {
+   "heading_f1": 0.62,
+   "heading_level_acc": 0.258,
+   "list_item_recall": 0.363,
+   "reading_order": 0.84,
+   "content_coverage": 0.417
+  },
+  "pdfua_compiled": "9/9",
+  "cost_usd": 0.08083,
+  "seconds": 150.5,
+  "date": "2026-10-07 00:12"
+ },
+ "per_document": {
+  "PDFUA-Ref-2-01_Magazine-danish": {
+   "heading_f1": 0.4352941176470588,
+   "heading_level_acc": 0.918918918918919,
+   "list_item_recall": 0.0,
+   "reading_order": 0.7478991596638656,
+   "content_coverage": 0.31733333333333336,
+   "artifact_leak": false,
+   "pdfua_compiled": true
+  },
+  "PDFUA-Ref-2-02_Invoice": {
+   "heading_f1": 0.6666666666666666,
+   "heading_level_acc": 0.0,
+   "list_item_recall": 1.0,
+   "reading_order": 1.0,
+   "content_coverage": 0.7142857142857143,
+   "artifact_leak": false,
+   "pdfua_compiled": true
+  },
+  "PDFUA-Ref-2-03_AcademicAbstract": {
+   "heading_f1": 0.7142857142857143,
+   "heading_level_acc": 0.0,
+   "list_item_recall": 0.6666666666666666,
+   "reading_order": 0.75,
+   "content_coverage": 0.3902439024390244,
+   "artifact_leak": false,
+   "pdfua_compiled": true
+  },
+  "PDFUA-Ref-2-04_Presentation": {
+   "heading_f1": 0.46153846153846156,
+   "heading_level_acc": 0.5,
+   "list_item_recall": 0.0,
+   "reading_order": 0.8571428571428571,
+   "content_coverage": 0.17073170731707318,
+   "artifact_leak": false,
+   "pdfua_compiled": true
+  },
+  "PDFUA-Ref-2-05_BookChapter-german": {
+   "heading_f1": 0.4301075268817204,
+   "heading_level_acc": 0.1,
+   "list_item_recall": 0.0,
+   "reading_order": 0.9887640449438202,
+   "content_coverage": 0.3423076923076923,
+   "artifact_leak": false,
+   "pdfua_compiled": true
+  },
+  "PDFUA-Ref-2-06_Brochure": {
+   "heading_f1": 0.8148148148148148,
+   "heading_level_acc": 0.18181818181818182,
+   "list_item_recall": 0.2222222222222222,
+   "reading_order": 0.3225806451612903,
+   "content_coverage": 0.5166666666666667,
+   "artifact_leak": false,
+   "pdfua_compiled": true
+  },
+  "PDFUA-Ref-2-07_FormalDocument": {
+   "heading_f1": 0.8695652173913043,
+   "heading_level_acc": 0.1,
+   "list_item_recall": 0.35789473684210527,
+   "reading_order": 0.9680851063829787,
+   "content_coverage": 0.4034334763948498,
+   "artifact_leak": false,
+   "pdfua_compiled": true
+  },
+  "PDFUA-Ref-2-08_BookChapter": {
+   "heading_f1": 0.5168539325842696,
+   "heading_level_acc": 0.5217391304347826,
+   "list_item_recall": 0.017699115044247787,
+   "reading_order": 0.9210526315789473,
+   "content_coverage": 0.18181818181818182,
+   "artifact_leak": false,
+   "pdfua_compiled": true
+  },
+  "PDFUA-Ref-2-10_Form": {
+   "heading_f1": 0.6666666666666666,
+   "heading_level_acc": 0.0,
+   "list_item_recall": 1.0,
+   "reading_order": 1.0,
+   "content_coverage": 0.7142857142857143,
+   "artifact_leak": false,
+   "pdfua_compiled": true
+  }
+ }
+}

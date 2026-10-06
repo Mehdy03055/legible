@@ -4,6 +4,7 @@ The model only returns block ids, types, levels and order. Text always comes fro
 the source blocks, so the model cannot alter what the document says.
 """
 import json
+from dataclasses import replace
 import re
 
 from . import llm
@@ -123,10 +124,51 @@ def _repair(raw, ex):
     return {"title": title, "lang": lang, "elements": out}, issues
 
 
-def structure(ex, role="super", reasoning="off"):
-    msgs = [{"role": "system", "content": SYSTEM}, {"role": "user", "content": _describe(ex)}]
-    res = llm.chat(role, msgs, reasoning=reasoning, response_format={"type": "json_object"},
-                   max_tokens=8000, temperature=0.0)
-    raw = json.loads(res.text)
-    doc, issues = _repair(raw, ex)
-    return doc, issues, res
+def _chunks(ex, max_blocks):
+    """Group whole pages so each request stays small; a page is never split."""
+    groups, current, count = [], [], 0
+    for pno in range(1, len(ex.pages) + 1):
+        n = sum(1 for b in ex.blocks if b.page == pno)
+        if current and count + n > max_blocks:
+            groups.append(current)
+            current, count = [], 0
+        current.append(pno)
+        count += n
+    if current:
+        groups.append(current)
+    return groups
+
+
+def structure(ex, role="super", reasoning="off", max_blocks=120):
+    """Long documents are processed a few pages at a time; the headings found so far are passed
+    along so heading levels stay consistent across chunks."""
+    blocks = {b.id: b for b in ex.blocks}
+    elements, title, lang, outline = [], None, None, []
+    usage = llm.Result(model=llm.MODELS.get(role, role), text="")
+    for pages in _chunks(ex, max_blocks):
+        sub = replace(ex, blocks=[b for b in ex.blocks if b.page in pages],
+                      tables=[t for t in ex.tables if t.page in pages],
+                      images=[i for i in ex.images if i.page in pages])
+        context = ""
+        if outline:
+            context = ("Headings already found earlier in this document (keep levels consistent):\n"
+                       + "\n".join(f"  level {lvl}: {txt}" for lvl, txt in outline[-12:]) + "\n\n")
+        msgs = [{"role": "system", "content": SYSTEM},
+                {"role": "user", "content": context + f"Pages {pages[0]}-{pages[-1]} of {len(ex.pages)}.\n"
+                                            + _describe(sub)}]
+        res = llm.chat(role, msgs, reasoning=reasoning, response_format={"type": "json_object"},
+                       max_tokens=12000, temperature=0.0)
+        usage.prompt_tokens += res.prompt_tokens
+        usage.completion_tokens += res.completion_tokens
+        usage.latency_s += res.latency_s
+        raw = json.loads(res.text)
+        title = title or raw.get("title")
+        lang = lang or raw.get("lang")
+        for el in raw.get("elements", []):
+            elements.append(el)
+            if el.get("type") == "heading":
+                bid = el.get("block") or (el.get("blocks") or [None])[0]
+                if bid in blocks:
+                    outline.append((el.get("level"), blocks[bid].text[:80]))
+    doc, issues = _repair({"title": title, "lang": lang, "elements": elements}, ex)
+    return doc, issues, usage

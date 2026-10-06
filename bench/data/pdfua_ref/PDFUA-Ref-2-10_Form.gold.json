@@ -1,0 +1,35 @@
+{
+ "source": "bench/data/pdfua_ref/PDFUA-Ref-2-10_Form.pdf",
+ "lang": "en",
+ "elements": [
+  {
+   "type": "paragraph",
+   "text": "PDF/UA form example"
+  },
+  {
+   "type": "heading",
+   "level": 1,
+   "text": "From content"
+  },
+  {
+   "type": "paragraph",
+   "text": "Text, required:"
+  },
+  {
+   "type": "paragraph",
+   "text": "Text, digets:"
+  },
+  {
+   "type": "paragraph",
+   "text": "Check boxes: A B C D"
+  },
+  {
+   "type": "paragraph",
+   "text": "Radio buttons: yes no"
+  },
+  {
+   "type": "paragraph",
+   "text": "Drop-down:"
+  }
+ ]
+}
