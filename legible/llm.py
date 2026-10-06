@@ -23,6 +23,12 @@ PRICES = {
     MODELS["nano"]: (0.06, 0.24),
     MODELS["super"]: (0.30, 0.90),
     MODELS["ultra"]: (1.00, 3.00),
+    # vision models (image → description), Token Factory catalog, October 2026
+    "zai-org/GLM-5.3-Flash": (0.15, 0.50),
+    "deepseek-ai/DeepSeek-V4.1-Flash": (0.30, 1.20),
+    "Qwen/Qwen3.8-27B": (0.45, 3.00),
+    "openbmb/MiniCPM-V-4_5": (0.66, 1.11),
+    "moonshotai/Kimi-K2.6": (0.95, 4.00),
 }
 
 THINK_RE = re.compile(r"<think>(.*?)</think>", re.S)
@@ -71,8 +77,9 @@ def reasoning_kwargs(mode, budget=None):
 def chat(role, messages, reasoning="off", budget=None, tools=None, response_format=None,
          max_tokens=2048, temperature=0.2):
     model = MODELS.get(role, role)
-    kwargs = dict(model=model, messages=messages, max_tokens=max_tokens, temperature=temperature,
-                  extra_body=reasoning_kwargs(reasoning, budget))
+    kwargs = dict(model=model, messages=messages, max_tokens=max_tokens, temperature=temperature)
+    if model.startswith("nvidia/"):
+        kwargs["extra_body"] = reasoning_kwargs(reasoning, budget)
     if tools:
         kwargs["tools"] = tools
     if response_format:

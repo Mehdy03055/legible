@@ -51,11 +51,19 @@ def to_typst(doc, ex, images_dir=None):
             out.append(f"#table(columns: {ncol}, " + ", ".join(cells) + ")")
         elif t == "figure":
             alt = el.get("alt")
-            if images_dir and alt:
-                path = Path(images_dir) / f"{el['image']}.png"
+            path = Path(images_dir) / f"{el['image']}.png" if images_dir else None
+            if alt and path and path.exists():
                 cap = text_of(el.get("caption_blocks", []))
                 caption = f", caption: [{lit(cap)}]" if cap else ""
-                out.append(f"#figure(image({lit(path.name)[1:]}, alt: {lit(alt)[1:]}){caption})")
+                out.append(f"#figure(image({lit('img/' + path.name)[1:]}, alt: {lit(alt)[1:]}){caption})")
+                rows = el.get("data_table") or []
+                rows = [[str(c) for c in r] for r in rows if isinstance(r, list) and r]
+                if len(rows) >= 2:
+                    ncol = max(len(r) for r in rows)
+                    rows = [r + [""] * (ncol - len(r)) for r in rows]
+                    cells = ["table.header(" + ", ".join(f"[{lit(c)}]" for c in rows[0]) + ")"]
+                    cells += [f"[{lit(c)}]" for r in rows[1:] for c in r]
+                    out.append(f"#table(columns: {ncol}, " + ", ".join(cells) + ")")
         # artifacts (running headers, page numbers) are dropped from the accessible version
         out.append("")
     return "\n".join(out)

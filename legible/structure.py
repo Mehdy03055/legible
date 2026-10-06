@@ -64,7 +64,7 @@ def _describe(ex, max_chars=160):
     return f"Page sizes: {pages}\n\n" + "\n".join(e[3] for e in entries)
 
 
-def _repair(raw, ex):
+def _repair(raw, ex, order="model"):
     """Enforce the rules the model may break: known ids, each block once, valid heading levels."""
     blocks = {b.id: b for b in ex.blocks}
     tables = {t.id for t in ex.tables}
@@ -114,28 +114,41 @@ def _repair(raw, ex):
                 issues.append(f"contenu marqué décoration par le modèle, gardé comme texte: {kept}")
                 out.append({"type": "paragraph", "blocks": kept})
 
+    table_pos = {t.id: (t.page, t.order) for t in ex.tables}
+    image_pos = {i.id: (i.page, i.order) for i in ex.images}
+
     def position(el):
+        if el["type"] == "table":
+            return table_pos[el["table"]]
+        if el["type"] == "figure":
+            return image_pos[el["image"]]
         ids = el.get("blocks") or el.get("items") or []
         return min(((blocks[i].page, blocks[i].order) for i in ids), default=None)
+
+    def insert_in_place(new, pos):
+        """Put a forgotten element after the last element that comes before it on the page."""
+        for k in range(len(out) - 1, -1, -1):
+            p = position(out[k])
+            if p is not None and p <= pos:
+                out.insert(k + 1, new)
+                return
+        out.insert(0, new)
 
     missing = [b.id for b in ex.blocks if b.id not in used]
     if missing:
         issues.append(f"blocs oubliés par le modèle, réinsérés à leur place: {missing}")
         for i in missing:
             b = blocks[i]
-            new = {"type": "artifact" if b.role else "paragraph", "blocks": [i]}
-            at = len(out)
-            for k in range(len(out) - 1, -1, -1):
-                pos = position(out[k])
-                if pos is not None and pos <= (b.page, b.order):
-                    at = k + 1
-                    break
-            else:
-                at = 0
-            out.insert(at, new)
+            insert_in_place({"type": "artifact" if b.role else "paragraph", "blocks": [i]}, (b.page, b.order))
     for t in sorted(tables):
-        issues.append(f"tableau oublié, ajouté: {t}")
-        out.append({"type": "table", "table": t, "header_rows": 1})
+        issues.append(f"tableau oublié, réinséré: {t}")
+        insert_in_place({"type": "table", "table": t, "header_rows": 1}, table_pos[t])
+    for i in sorted(images):
+        insert_in_place({"type": "figure", "image": i, "caption_blocks": []}, image_pos[i])
+
+    if order == "layout":
+        # reading order from the page geometry (XY-cut); the model only decides what each block is
+        out.sort(key=lambda el: position(el) or (0, 0))
 
     # heading hierarchy: start at 1, never jump more than one level down
     prev = 0
@@ -172,11 +185,11 @@ def _chunks(ex, max_blocks):
     return groups
 
 
-def structure(ex, role="super", reasoning="off", max_blocks=120):
+def structure(ex, role="super", reasoning="off", max_blocks=120, order="model"):
     """Long documents are processed a few pages at a time; the headings found so far are passed
     along so heading levels stay consistent across chunks."""
     blocks = {b.id: b for b in ex.blocks}
-    elements, title, lang, outline = [], None, None, []
+    elements, title, lang, outline, fallback_notes = [], None, None, [], []
     usage = llm.Result(model=llm.MODELS.get(role, role), text="")
     for pages in _chunks(ex, max_blocks):
         sub = replace(ex, blocks=[b for b in ex.blocks if b.page in pages],
@@ -189,12 +202,21 @@ def structure(ex, role="super", reasoning="off", max_blocks=120):
         msgs = [{"role": "system", "content": SYSTEM},
                 {"role": "user", "content": context + f"Pages {pages[0]}-{pages[-1]} of {len(ex.pages)}.\n"
                                             + _describe(sub)}]
-        res = llm.chat(role, msgs, reasoning=reasoning, response_format={"type": "json_object"},
-                       max_tokens=12000, temperature=0.0)
-        usage.prompt_tokens += res.prompt_tokens
-        usage.completion_tokens += res.completion_tokens
-        usage.latency_s += res.latency_s
-        raw = json.loads(res.text)
+        raw = None
+        for mode in ([reasoning, "off"] if reasoning != "off" else ["off", "off"]):
+            res = llm.chat(role, msgs, reasoning=mode, response_format={"type": "json_object"},
+                           max_tokens=24000 if mode != "off" else 12000, temperature=0.0)
+            usage.prompt_tokens += res.prompt_tokens
+            usage.completion_tokens += res.completion_tokens
+            usage.latency_s += res.latency_s
+            try:
+                raw = json.loads(res.text)
+                break
+            except json.JSONDecodeError:
+                fallback_notes.append(f"pages {pages[0]}-{pages[-1]}: réponse illisible en mode {mode}, nouvel essai")
+        if raw is None:
+            fallback_notes.append(f"pages {pages[0]}-{pages[-1]}: structure non obtenue, blocs gardés dans l'ordre de la page")
+            raw = {"elements": []}
         title = title or raw.get("title")
         lang = lang or raw.get("lang")
         for el in raw.get("elements", []):
@@ -203,5 +225,5 @@ def structure(ex, role="super", reasoning="off", max_blocks=120):
                 bid = el.get("block") or (el.get("blocks") or [None])[0]
                 if bid in blocks:
                     outline.append((el.get("level"), blocks[bid].text[:80]))
-    doc, issues = _repair({"title": title, "lang": lang, "elements": elements}, ex)
-    return doc, issues, usage
+    doc, issues = _repair({"title": title, "lang": lang, "elements": elements}, ex, order=order)
+    return doc, fallback_notes + issues, usage

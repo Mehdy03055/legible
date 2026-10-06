@@ -17,6 +17,8 @@ CID_RE = re.compile(r"\(cid:\d+\)")
 MARKER_RE = re.compile(r"^(•|▪|◦|‣|●|■|□|–|-|\*|\d{1,2}[.)]|[a-z][.)])$")
 BULLET_RE = re.compile(r"^(•|▪|◦|‣|●|■|□|–|-|\*|\d{1,2}[.)])\s")
 TERMINAL_RE = re.compile(r"[.!?:;»\"”)]$")
+# bullets drawn with symbol fonts come out as many different characters; they are all read as "•"
+BULLET_SYMBOLS = set("•▪▫◦‣●○■□█▌▶►▸▹➤➢➔✓✔◆◇♦❖❯›»·") | {chr(c) for c in range(0xE000, 0xF900)}
 PAGE_NUMBER_RE = re.compile(r"^(page\s*)?\d{1,4}(\s*(/|of|sur)\s*\d{1,4})?$", re.I)
 
 
@@ -52,7 +54,7 @@ class ImageRegion:
     id: str
     page: int
     bbox: tuple
-    order: int = 0
+    order: float = 0
     kind: str = "raster"    # "raster" | "vector" (chart or drawing made of lines and curves)
     text: str = ""          # words found inside the figure (axis labels, legends), kept for the description
 
@@ -66,6 +68,7 @@ class Extracted:
     images: list = field(default_factory=list)
     tagged: bool = False
     dropped_words: int = 0                           # printer marks outside the trim box
+    rotated_words: int = 0                           # vertical text (photo credits, side labels), kept out of the flow
 
     def to_dict(self):
         return asdict(self)
@@ -93,7 +96,7 @@ def _lines(words):
     for w in sorted(words, key=lambda w: ((w["top"] + w["bottom"]) / 2, w["x0"])):
         size = w.get("size", 10)
         cw = (w["top"] + w["bottom"]) / 2
-        symbol = len(CID_RE.sub("•", w["text"])) <= 2 and not w["text"].isalnum()
+        symbol = w["text"] in BULLET_SYMBOLS or (len(CID_RE.sub("•", w["text"])) <= 2 and not w["text"].isalnum())
         best = None
         for ln in reversed(lines[-8:]):
             small = min(size, ln["size"])
@@ -116,10 +119,11 @@ def _segment(ws):
     bold = sum(len(w["text"]) for w in ws if _word_style(w)[0]) / chars > 0.5
     italic = sum(len(w["text"]) for w in ws if _word_style(w)[1]) / chars > 0.5
     sizes = sorted(round(w.get("size", 10), 1) for w in ws for _ in w["text"])
+    text = " ".join("•" if (w["text"] in BULLET_SYMBOLS or CID_RE.fullmatch(w["text"])) else w["text"] for w in ws)
     return {"x0": min(w["x0"] for w in ws), "x1": max(w["x1"] for w in ws),
             "top": min(w["top"] for w in ws), "bottom": max(w["bottom"] for w in ws),
             "size": sizes[len(sizes) // 2], "bold": bold, "italic": italic,
-            "text": CID_RE.sub("•", " ".join(w["text"] for w in ws))}
+            "text": CID_RE.sub("•", text)}
 
 
 def _gutters(words, width):
@@ -140,14 +144,20 @@ def _gutters(words, width):
         elif start is not None:
             runs.append((start, x))
             start = None
+    # a real gutter has several lines of text ending just left of it and starting just right of it
+    def line_key(w):
+        return round((w["top"] + w["bottom"]) / 6)
+
     gutters = []
     for a, b in runs:
         if b - a < 4:
             continue
-        left = sum(occ[max(0, a - 60):a]) / 60
-        right = sum(occ[b:b + 60]) / 60
-        if left > 3 * limit and right > 3 * limit:
-            gutters.append((a + b) / 2)
+        g = (a + b) / 2
+        left_lines = {line_key(w) for w in words if a - 60 <= w["x1"] <= a + 1}
+        right_lines = {line_key(w) for w in words if b - 1 <= w["x0"] <= b + 60}
+        crossing = sum(1 for w in words if w["x0"] < g < w["x1"])
+        if len(left_lines) >= 4 and len(right_lines) >= 4 and crossing <= limit:
+            gutters.append(g)
     return gutters
 
 
@@ -168,7 +178,8 @@ def _segments(words, gutters=()):
         groups.append(cur)
         merged = []
         for g in groups:
-            if merged and MARKER_RE.match(CID_RE.sub("•", " ".join(w["text"] for w in merged[-1])).strip()):
+            prev = " ".join("•" if w["text"] in BULLET_SYMBOLS else w["text"] for w in merged[-1]) if merged else ""
+            if merged and MARKER_RE.match(CID_RE.sub("•", prev).strip()):
                 merged[-1] = merged[-1] + g
             else:
                 merged.append(g)
@@ -429,6 +440,10 @@ def extract(path):
                 ex.dropped_words += len(words) - len(kept)
                 words = kept
 
+            upright = [w for w in words if w.get("upright", True)]
+            ex.rotated_words += len(words) - len(upright)
+            words = upright
+
             boxes = []
             for t in page.find_tables():
                 rows = [[(c or "").replace("\n", " ").strip() for c in row] for row in t.extract()]
@@ -444,10 +459,13 @@ def extract(path):
                                                text=" ".join(w["text"] for w in inside)))
                 ids = {id(w) for w in inside}
                 words = [w for w in words if id(w) not in ids]
+            W, H = float(page.width), float(page.height)
             for im in page.images:
+                box = (max(0.0, im["x0"]), max(0.0, im["top"]), min(W, im["x1"]), min(H, im["bottom"]))
+                if box[2] - box[0] < 2 or box[3] - box[1] < 2:
+                    continue
                 page_images.append(ImageRegion(f"i{len(ex.images) + len(page_images) + 1}", pno,
-                                               (round(im["x0"], 1), round(im["top"], 1),
-                                                round(im["x1"], 1), round(im["bottom"], 1))))
+                                               tuple(round(v, 1) for v in box)))
 
             rows = _segments(words, _gutters(words, page.width))
             used = set()
@@ -463,11 +481,17 @@ def extract(path):
                                          size=b["size"], bold=b["bold"], italic=b["italic"], text=b["text"]))
 
             items = ([(b.id, b.x0, b.top, b.x1, b.bottom) for b in page_blocks]
-                     + [(t.id, t.bbox[0], t.bbox[1], t.bbox[2], t.bbox[3]) for t in page_tables]
-                     + [(i.id, i.bbox[0], i.bbox[1], i.bbox[2], i.bbox[3]) for i in page_images])
-            rank = {k: n for n, k in enumerate(_xy_cut(items))}
-            for obj in page_blocks + page_tables + page_images:
+                     + [(t.id, t.bbox[0], t.bbox[1], t.bbox[2], t.bbox[3]) for t in page_tables])
+            seq = _xy_cut(items)
+            rank = {k: n for n, k in enumerate(seq)}
+            for obj in page_blocks + page_tables:
                 obj.order = rank.get(obj.id, 0)
+            # a figure goes just before the first text item below its top edge that overlaps it horizontally
+            pos = {i[0]: i for i in items}
+            for im in page_images:
+                after = [rank[k] for k in seq if pos[k][2] >= im.bbox[1] - 2
+                         and min(pos[k][3], im.bbox[2]) - max(pos[k][1], im.bbox[0]) > 0]
+                im.order = (min(after) - 0.5) if after else len(seq) + 0.5
             ex.blocks += page_blocks
             ex.tables += page_tables
             ex.images += page_images

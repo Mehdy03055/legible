@@ -14,3 +14,10 @@ did, what happened, what we expected, suggestion. Turn it into a structured repo
   `nvidia/Nemotron-3-Ultra-550b-a55b`: mixed casing and separators make IDs easy to mistype. Suggestion: one convention, plus aliases.
 - **Nemotron 3.5 Lightning — tool arguments.** Asked to declare a heading level from a block described as
   "24 pt bold", it passed `level: 24`. Super and Ultra passed `level: 1`. (Observation, not a bug: worth a note in model guidance.)
+
+## 2026-10-07
+- **Vision models — empty answers.** Asked to describe a chart (same image, same prompt, `max_tokens=700`),
+  `zai-org/GLM-5.3-Flash` and `Qwen/Qwen3.8-27B` returned an empty `content`, while
+  `deepseek-ai/DeepSeek-V4.1-Flash` returned a precise description in 2.6 s. Same symptom as Nemotron with
+  default reasoning: the budget goes to hidden reasoning. Suggestion: a per-model "reasoning on by default"
+  flag in the catalog, and a `finish_reason`/warning when content is empty because of it.

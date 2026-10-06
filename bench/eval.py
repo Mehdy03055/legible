@@ -147,12 +147,17 @@ def main():
     ap.add_argument("--data", default="bench/data/synth")
     ap.add_argument("--model", default="super")
     ap.add_argument("--reasoning", default="off")
+    ap.add_argument("--order", default="model", choices=["model", "layout"])
     args = ap.parse_args()
     rows, cost, secs, compiled = [], 0.0, 0.0, 0
     for gpath in sorted(Path(args.data).glob("*.gold.json")):
         name = gpath.name.replace(".gold.json", "")
-        out = Path("out/bench") / f"{args.model}-{args.reasoning}" / name
-        rep = convert(Path(args.data) / f"{name}.pdf", out, role=args.model, reasoning=args.reasoning)
+        out = Path("out/bench") / f"{args.model}-{args.reasoning}-{args.order}" / name
+        try:
+            rep = convert(Path(args.data) / f"{name}.pdf", out, role=args.model, reasoning=args.reasoning, figures=False, order=args.order)
+        except Exception as e:  # noqa: BLE001 — one failing document must not stop the benchmark
+            print(f"{name[:30]:<30} ÉCHEC : {type(e).__name__}: {str(e)[:120]}")
+            continue
         gold = json.loads(gpath.read_text())
         pred = pred_units(json.loads((out / "structure.json").read_text()),
                           json.loads((out / "extracted.json").read_text()))
@@ -170,13 +175,13 @@ def main():
     keys = ["heading_f1", "heading_level_acc", "list_item_recall", "reading_order", "content_coverage",
             "text_order", "heading_f1_fuzzy", "heading_level_relative", "list_item_recall_fuzzy"]
     avg = {k: round(sum(r[1][k] for r in rows) / len(rows), 3) for k in keys}
-    summary = {"model": args.model, "reasoning": args.reasoning, "documents": len(rows), "averages": avg,
+    summary = {"model": args.model, "reasoning": args.reasoning, "order": args.order, "documents": len(rows), "averages": avg,
                "pdfua_compiled": f"{compiled}/{len(rows)}", "cost_usd": round(cost, 5),
                "seconds": round(secs, 1), "date": time.strftime("%Y-%m-%d %H:%M")}
     print("\nMOYENNES", json.dumps(summary, ensure_ascii=False))
     res = Path("bench/results")
     res.mkdir(parents=True, exist_ok=True)
-    (res / f"{Path(args.data).name}-{args.model}-{args.reasoning}.json").write_text(
+    (res / f"{Path(args.data).name}-{args.model}-{args.reasoning}-{args.order}.json").write_text(
         json.dumps({"summary": summary, "per_document": dict(rows)}, ensure_ascii=False, indent=1))
 
 
