@@ -11,6 +11,8 @@ ENV = Path(__file__).resolve().parent.parent / ".env"
 KEYS = [
     ("NEBIUS_API_KEY", "Clé Nebius Token Factory"),
     ("TAVILY_API_KEY", "Clé Tavily (Entrée pour passer)"),
+    ("ADOBE_CLIENT_ID", "Adobe PDF Services — Client ID (Entrée pour passer)"),
+    ("ADOBE_CLIENT_SECRET", "Adobe PDF Services — Client Secret (Entrée pour passer)"),
 ]
 
 

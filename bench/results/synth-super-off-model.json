@@ -1,0 +1,110 @@
+{
+ "summary": {
+  "verapdf_compliant": "6/6",
+  "model": "super",
+  "reasoning": "off",
+  "order": "model",
+  "documents": 6,
+  "averages": {
+   "heading_f1": 1.0,
+   "heading_level_acc": 1.0,
+   "list_item_recall": 1.0,
+   "reading_order": 1.0,
+   "content_coverage": 1.0,
+   "text_order": 0.988,
+   "heading_f1_fuzzy": 1.0,
+   "heading_level_relative": 1.0,
+   "list_item_recall_fuzzy": 1.0
+  },
+  "pdfua_compiled": "6/6",
+  "cost_usd": 0.00417,
+  "seconds": 15.4,
+  "date": "2026-10-07 01:15"
+ },
+ "per_document": {
+  "synth_000": {
+   "heading_f1": 1.0,
+   "heading_level_acc": 1.0,
+   "list_item_recall": 1.0,
+   "reading_order": 1.0,
+   "content_coverage": 1.0,
+   "artifact_leak": false,
+   "text_order": 0.9906103286384976,
+   "heading_f1_fuzzy": 1.0,
+   "heading_level_relative": 1.0,
+   "list_item_recall_fuzzy": 1.0,
+   "pdfua_compiled": true,
+   "verapdf_compliant": true
+  },
+  "synth_001": {
+   "heading_f1": 1.0,
+   "heading_level_acc": 1.0,
+   "list_item_recall": 1.0,
+   "reading_order": 1.0,
+   "content_coverage": 1.0,
+   "artifact_leak": false,
+   "text_order": 0.9904397705544933,
+   "heading_f1_fuzzy": 1.0,
+   "heading_level_relative": 1.0,
+   "list_item_recall_fuzzy": 1.0,
+   "pdfua_compiled": true,
+   "verapdf_compliant": true
+  },
+  "synth_002_2col": {
+   "heading_f1": 1.0,
+   "heading_level_acc": 1.0,
+   "list_item_recall": 1.0,
+   "reading_order": 1.0,
+   "content_coverage": 1.0,
+   "artifact_leak": false,
+   "text_order": 0.9914163090128756,
+   "heading_f1_fuzzy": 1.0,
+   "heading_level_relative": 1.0,
+   "list_item_recall_fuzzy": 1.0,
+   "pdfua_compiled": true,
+   "verapdf_compliant": true
+  },
+  "synth_003": {
+   "heading_f1": 1.0,
+   "heading_level_acc": 1.0,
+   "list_item_recall": 1.0,
+   "reading_order": 1.0,
+   "content_coverage": 1.0,
+   "artifact_leak": false,
+   "text_order": 0.9906542056074766,
+   "heading_f1_fuzzy": 1.0,
+   "heading_level_relative": 1.0,
+   "list_item_recall_fuzzy": 1.0,
+   "pdfua_compiled": true,
+   "verapdf_compliant": true
+  },
+  "synth_004": {
+   "heading_f1": 1.0,
+   "heading_level_acc": 1.0,
+   "list_item_recall": 1.0,
+   "reading_order": 1.0,
+   "content_coverage": 1.0,
+   "artifact_leak": false,
+   "text_order": 0.9764705882352941,
+   "heading_f1_fuzzy": 1.0,
+   "heading_level_relative": 1.0,
+   "list_item_recall_fuzzy": 1.0,
+   "pdfua_compiled": true,
+   "verapdf_compliant": true
+  },
+  "synth_005_2col": {
+   "heading_f1": 1.0,
+   "heading_level_acc": 1.0,
+   "list_item_recall": 1.0,
+   "reading_order": 1.0,
+   "content_coverage": 1.0,
+   "artifact_leak": false,
+   "text_order": 0.9882352941176471,
+   "heading_f1_fuzzy": 1.0,
+   "heading_level_relative": 1.0,
+   "list_item_recall_fuzzy": 1.0,
+   "pdfua_compiled": true,
+   "verapdf_compliant": true
+  }
+ }
+}

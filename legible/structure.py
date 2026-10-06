@@ -146,6 +146,8 @@ def _repair(raw, ex, order="model"):
     for i in sorted(images):
         insert_in_place({"type": "figure", "image": i, "caption_blocks": []}, image_pos[i])
 
+    out = _lists_from_markers(out, blocks)
+
     if order == "layout":
         # reading order from the page geometry (XY-cut); the model only decides what each block is
         out.sort(key=lambda el: position(el) or (0, 0))
@@ -168,6 +170,47 @@ def _repair(raw, ex, order="model"):
     if not re.fullmatch(r"[a-z]{2}", lang):
         lang = "fr"
     return {"title": title, "lang": lang, "elements": out}, issues
+
+
+ITEM_RE = re.compile(r"^(•|▪|◦|‣|●|■|□|–|-|\*)\s")
+NUM_RE = re.compile(r"^(\d{1,2})[.)]\s")
+
+
+def _lists_from_markers(out, blocks):
+    """Code-level list repair: consecutive single-block elements that start with a bullet form a
+    list; consecutive ones numbered 1, 2, 3… (with nothing in between) form an ordered list.
+    Numbered section headings separated by their content are left alone."""
+    def single(el):
+        ids = el.get("blocks") or []
+        return blocks[ids[0]].text if el["type"] in ("paragraph", "heading") and len(ids) == 1 else None
+
+    res, i = [], 0
+    while i < len(out):
+        el = out[i]
+        # bullets: paragraphs (or lists) whose blocks start with a bullet
+        if el["type"] in ("paragraph", "list") and (el["type"] == "list" or (single(el) and ITEM_RE.match(single(el)))):
+            items, j = [], i
+            while j < len(out) and (out[j]["type"] == "list" and not out[j].get("ordered")
+                                    or (single(out[j]) and out[j]["type"] == "paragraph" and ITEM_RE.match(single(out[j])))):
+                items += out[j].get("items") or out[j]["blocks"]
+                j += 1
+            if j - i >= 2 or el["type"] == "list":
+                res.append({"type": "list", "ordered": False, "items": items})
+                i = j
+                continue
+        # numbering 1, 2, 3… on consecutive single blocks
+        m = NUM_RE.match(single(el) or "")
+        if m:
+            j, n = i, int(m.group(1))
+            while j < len(out) and (mm := NUM_RE.match(single(out[j]) or "")) and int(mm.group(1)) == n + (j - i):
+                j += 1
+            if j - i >= 3:
+                res.append({"type": "list", "ordered": True, "items": [out[k]["blocks"][0] for k in range(i, j)]})
+                i = j
+                continue
+        res.append(el)
+        i += 1
+    return res
 
 
 def _chunks(ex, max_blocks):

@@ -447,7 +447,11 @@ def extract(path):
             boxes = []
             for t in page.find_tables():
                 rows = [[(c or "").replace("\n", " ").strip() for c in row] for row in t.extract()]
-                if len(rows) >= 2 and max(len(r) for r in rows) >= 2:
+                cells = [c for r in rows for c in r]
+                filled = sum(1 for c in cells if c) / max(1, len(cells))
+                area = (t.bbox[2] - t.bbox[0]) * (t.bbox[3] - t.bbox[1]) / (float(page.width) * float(page.height))
+                # grids of lines that hold no text (logos, decorative patterns) are not tables
+                if len(rows) >= 2 and max(len(r) for r in rows) >= 2 and filled >= 0.3 and area >= 0.003:
                     page_tables.append(TableRegion(f"t{len(ex.tables) + len(page_tables) + 1}", pno,
                                                    tuple(round(v, 1) for v in t.bbox), rows))
                     boxes.append(t.bbox)

@@ -13,7 +13,7 @@ from pathlib import Path
 
 from legible.pipeline import convert
 
-STRIP_BULLET = re.compile(r"^(•|▪|◦|‣|●|–|-|\*)\s+")
+STRIP_BULLET = re.compile(r"^(•|▪|◦|‣|●|■|–|-|\*|\d{1,2}[.)])\s+")
 
 
 def norm(text, n=60):
@@ -22,17 +22,23 @@ def norm(text, n=60):
     return re.sub(r"\W+", " ", text).strip()[:n]
 
 
+def full(text):
+    """Whole text, normalised, for word-sequence comparison (no truncation)."""
+    return norm(text, n=10 ** 9)
+
+
 def gold_units(gold):
     units = []
     for el in gold["elements"]:
         if el["type"] == "heading":
-            units.append(("heading", norm(el["text"]), el["level"]))
+            units.append(("heading", norm(el["text"]), el["level"], full(el["text"])))
         elif el["type"] == "paragraph":
-            units.append(("paragraph", norm(el["text"]), None))
+            units.append(("paragraph", norm(el["text"]), None, full(el["text"])))
         elif el["type"] == "list":
-            units += [("item", norm(x), None) for x in el["items"]]
+            units += [("item", norm(x), None, full(x)) for x in el["items"]]
         elif el["type"] == "table":
-            units.append(("table", norm(" ".join(el["rows"][0])), None))
+            units.append(("table", norm(" ".join(el["rows"][0])), None,
+                          full(" ".join(" ".join(map(str, r)) for r in el["rows"]))))
     return units
 
 
@@ -43,15 +49,18 @@ def pred_units(structure, extracted):
     for el in structure["elements"]:
         t = el["type"]
         if t == "heading":
-            units.append(("heading", norm(" ".join(blocks[i] for i in el["blocks"])), el["level"]))
+            tx = " ".join(blocks[i] for i in el["blocks"])
+            units.append(("heading", norm(tx), el["level"], full(tx)))
         elif t == "paragraph":
-            units.append(("paragraph", norm(" ".join(blocks[i] for i in el["blocks"])), None))
+            tx = " ".join(blocks[i] for i in el["blocks"])
+            units.append(("paragraph", norm(tx), None, full(tx)))
         elif t == "list":
-            units += [("item", norm(blocks[i]), None) for i in el["items"]]
+            units += [("item", norm(blocks[i]), None, full(blocks[i])) for i in el["items"]]
         elif t == "table":
-            units.append(("table", norm(" ".join(tables[el["table"]]["rows"][0])), None))
+            rows = tables[el["table"]]["rows"]
+            units.append(("table", norm(" ".join(rows[0])), None, full(" ".join(" ".join(r) for r in rows))))
         elif t == "artifact":
-            units += [("artifact", norm(blocks[i]), None) for i in el["blocks"]]
+            units += [("artifact", norm(blocks[i]), None, full(blocks[i])) for i in el["blocks"]]
     return units
 
 
@@ -120,7 +129,7 @@ def fair_scores(gold, pred):
     - text_order: similarity of the full word sequence a screen reader would read (gold vs ours)
     - heading_f1_fuzzy / list_item_recall_fuzzy: text matched at >= 85 % similarity
     - heading_level_relative: level accuracy after the best constant shift (e.g. title promoted to H1)"""
-    words = lambda units: " ".join(u[1] for u in units if u[0] not in ("artifact",)).split()  # noqa: E731
+    words = lambda units: " ".join(u[3] for u in units if u[0] not in ("artifact",)).split()  # noqa: E731
     gw, pw = words(gold), words(pred)
     text_order = difflib.SequenceMatcher(None, gw, pw, autojunk=False).ratio() if gw and pw else 0.0
 
