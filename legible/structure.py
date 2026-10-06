@@ -8,6 +8,7 @@ from dataclasses import replace
 import re
 
 from . import llm
+from .extract import PAGE_NUMBER_RE
 
 SYSTEM = """You rebuild the logical structure of a PDF so that blind readers can navigate it with a screen reader.
 You receive text blocks (id, page, position, font size, bold/italic, text excerpt), detected tables and images.
@@ -30,8 +31,10 @@ Rules:
 - Use every block id exactly once. Never invent ids. Do not output text.
 - Headings: judged from size, weight and role, not from numbering alone. Body text is never a heading.
   Levels follow the visual hierarchy: the largest heading is level 1; never skip a level.
-- Reading order: for multi-column pages, finish the left column before the right one.
-- Repeated small text at the very top/bottom of pages (organisation name, "Page n") is an artifact.
+- Reading order: items are listed in a probable reading order computed from the layout (columns detected).
+  Keep that order unless it is clearly wrong. For multi-column pages, finish a column before the next one.
+- Artifacts are only page decoration: page numbers, and running headers/footers repeated on several pages.
+  On a single-page document, letterheads, addresses and contact details are content, not artifacts.
 """
 
 
@@ -41,14 +44,18 @@ def _describe(ex, max_chars=160):
     for b in ex.blocks:
         style = f"{b.size}pt{' bold' if b.bold else ''}{' italic' if b.italic else ''}"
         text = b.text if len(b.text) <= max_chars else b.text[:max_chars] + "…"
-        entries.append((b.page, b.top, b.x0,
-                        f'{b.id} | page {b.page} | x={b.x0:.0f}-{b.x1:.0f} y={b.top:.0f} | {style} | "{text}"'))
+        role = {"running": " | RUNNING HEADER/FOOTER", "page_number": " | PAGE NUMBER"}.get(b.role, "")
+        entries.append((b.page, b.order, b.x0,
+                        f'{b.id} | page {b.page} | x={b.x0:.0f}-{b.x1:.0f} y={b.top:.0f} | {style} | "{text}"{role}'))
     for t in ex.tables:
-        entries.append((t.page, t.bbox[1], t.bbox[0],
+        entries.append((t.page, t.order, t.bbox[0],
                         f"TABLE {t.id} | page {t.page} | x={t.bbox[0]:.0f}-{t.bbox[2]:.0f} y={t.bbox[1]:.0f}-{t.bbox[3]:.0f} | "
-                        f"{len(t.rows)} rows x {max(len(r) for r in t.rows)} cols | first row: {t.rows[0]}"))
+                        f"{len(t.rows)} rows x {max(len(r) for r in t.rows)} cols"
+                        f"{' | first row looks like a header' if t.header_hint else ''} | first row: {t.rows[0]}"))
     for im in ex.images:
-        entries.append((im.page, im.bbox[1], im.bbox[0], f"IMAGE {im.id} | page {im.page} | bbox={im.bbox}"))
+        label = "CHART/DRAWING" if im.kind == "vector" else "IMAGE"
+        inner = f' | text inside: "{im.text[:100]}"' if im.text else ""
+        entries.append((im.page, im.order, im.bbox[0], f"{label} {im.id} | page {im.page} | bbox={im.bbox}{inner}"))
     entries.sort(key=lambda e: (e[0], e[1], e[2]))
     pages = ", ".join(f"page {i + 1}: {w:.0f}x{h:.0f}" for i, (w, h) in enumerate(ex.pages))
     return f"Page sizes: {pages}\n\n" + "\n".join(e[3] for e in entries)
@@ -59,6 +66,7 @@ def _repair(raw, ex):
     blocks = {b.id: b for b in ex.blocks}
     tables = {t.id for t in ex.tables}
     images = {i.id for i in ex.images}
+    decoration = {b.id for b in ex.blocks if b.role}
     used, out, issues = set(), [], []
 
     def take(ids):
@@ -67,7 +75,10 @@ def _repair(raw, ex):
         if bad:
             issues.append(f"ids ignorés: {bad}")
         used.update(ok)
-        return ok
+        content = [i for i in ok if i not in decoration]
+        if len(content) < len(ok):
+            out.append({"type": "artifact", "blocks": [i for i in ok if i in decoration]})
+        return content
 
     for el in raw.get("elements", []):
         t = el.get("type")
@@ -91,15 +102,34 @@ def _repair(raw, ex):
             out.append({"type": "figure", "image": el["image"], "caption_blocks": cap})
             images.discard(el["image"])
         elif t == "artifact":
+            # code decides what is decoration: the model may only confirm flagged blocks or lone page numbers
             ids = take(el.get("blocks", []))
-            if ids:
-                out.append({"type": "artifact", "blocks": ids})
+            kept = [i for i in ids if not PAGE_NUMBER_RE.match(blocks[i].text.strip())]
+            if len(kept) < len(ids):
+                out.append({"type": "artifact", "blocks": [i for i in ids if i not in kept]})
+            if kept:
+                issues.append(f"contenu marqué décoration par le modèle, gardé comme texte: {kept}")
+                out.append({"type": "paragraph", "blocks": kept})
+
+    def position(el):
+        ids = el.get("blocks") or el.get("items") or []
+        return min(((blocks[i].page, blocks[i].order) for i in ids), default=None)
 
     missing = [b.id for b in ex.blocks if b.id not in used]
     if missing:
-        issues.append(f"blocs oubliés par le modèle, ajoutés comme paragraphes: {missing}")
+        issues.append(f"blocs oubliés par le modèle, réinsérés à leur place: {missing}")
         for i in missing:
-            out.append({"type": "paragraph", "blocks": [i]})
+            b = blocks[i]
+            new = {"type": "artifact" if b.role else "paragraph", "blocks": [i]}
+            at = len(out)
+            for k in range(len(out) - 1, -1, -1):
+                pos = position(out[k])
+                if pos is not None and pos <= (b.page, b.order):
+                    at = k + 1
+                    break
+            else:
+                at = 0
+            out.insert(at, new)
     for t in sorted(tables):
         issues.append(f"tableau oublié, ajouté: {t}")
         out.append({"type": "table", "table": t, "header_rows": 1})

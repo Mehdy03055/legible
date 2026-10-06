@@ -3,6 +3,7 @@
 Usage: .venv/bin/python -m bench.eval [--data bench/data/synth] [--model super] [--reasoning off]
 """
 import argparse
+import difflib
 import json
 import re
 import time
@@ -91,8 +92,54 @@ def score(gold, pred):
 
     content_texts = " ".join(u[1] for u in pred if u[0] != "artifact")
     artifact_leak = bool(re.search(r"\bpage \d+\b", content_texts))
-    return {"heading_f1": f1, "heading_level_acc": level_acc, "list_item_recall": item_rec,
-            "reading_order": order, "content_coverage": coverage, "artifact_leak": artifact_leak}
+    out = {"heading_f1": f1, "heading_level_acc": level_acc, "list_item_recall": item_rec,
+           "reading_order": order, "content_coverage": coverage, "artifact_leak": artifact_leak}
+    out.update(fair_scores(gold, pred))
+    return out
+
+
+def _fuzzy_match(gold_texts, pred_texts, threshold=0.85):
+    """Greedy one-to-one matching by text similarity; returns matched (gold_i, pred_j) pairs."""
+    pairs, used = [], set()
+    for i, g in enumerate(gold_texts):
+        best, best_j = threshold, None
+        for j, p in enumerate(pred_texts):
+            if j in used:
+                continue
+            r = difflib.SequenceMatcher(None, g, p).ratio()
+            if r >= best:
+                best, best_j = r, j
+        if best_j is not None:
+            used.add(best_j)
+            pairs.append((i, best_j))
+    return pairs
+
+
+def fair_scores(gold, pred):
+    """Segmentation-tolerant scores, reported next to the strict ones.
+    - text_order: similarity of the full word sequence a screen reader would read (gold vs ours)
+    - heading_f1_fuzzy / list_item_recall_fuzzy: text matched at >= 85 % similarity
+    - heading_level_relative: level accuracy after the best constant shift (e.g. title promoted to H1)"""
+    words = lambda units: " ".join(u[1] for u in units if u[0] not in ("artifact",)).split()  # noqa: E731
+    gw, pw = words(gold), words(pred)
+    text_order = difflib.SequenceMatcher(None, gw, pw, autojunk=False).ratio() if gw and pw else 0.0
+
+    gh = [(u[1], u[2]) for u in gold if u[0] == "heading"]
+    ph = [(u[1], u[2]) for u in pred if u[0] == "heading"]
+    pairs = _fuzzy_match([g[0] for g in gh], [p[0] for p in ph])
+    prec = len(pairs) / len(ph) if ph else 0.0
+    rec = len(pairs) / len(gh) if gh else 1.0
+    f1 = 2 * prec * rec / (prec + rec) if prec + rec else 0.0
+    best = 0.0
+    for shift in range(-2, 3):
+        if pairs:
+            best = max(best, sum(ph[j][1] - shift == gh[i][1] for i, j in pairs) / len(pairs))
+
+    gi = [u[1] for u in gold if u[0] == "item"]
+    pi = [u[1] for u in pred if u[0] == "item"]
+    item_rec = len(_fuzzy_match(gi, pi)) / len(gi) if gi else 1.0
+    return {"text_order": text_order, "heading_f1_fuzzy": f1, "heading_level_relative": best,
+            "list_item_recall_fuzzy": item_rec}
 
 
 def main():
@@ -115,11 +162,13 @@ def main():
         cost += rep["structure"]["cost_usd"]
         secs += rep["total_s"]
         rows.append((name, s))
-        print(f"{name:<18} titres F1={s['heading_f1']:.2f} niveaux={s['heading_level_acc']:.2f} "
-              f"listes={s['list_item_recall']:.2f} ordre={s['reading_order']:.2f} "
-              f"couverture={s['content_coverage']:.2f} fuite_artefacts={s['artifact_leak']} "
+        print(f"{name[:30]:<30} strict: titres={s['heading_f1']:.2f} niv={s['heading_level_acc']:.2f} "
+              f"listes={s['list_item_recall']:.2f} couv={s['content_coverage']:.2f} | "
+              f"juste: texte={s['text_order']:.2f} titres={s['heading_f1_fuzzy']:.2f} "
+              f"niv={s['heading_level_relative']:.2f} listes={s['list_item_recall_fuzzy']:.2f} | "
               f"PDF/UA={'oui' if s['pdfua_compiled'] else 'NON'}")
-    keys = ["heading_f1", "heading_level_acc", "list_item_recall", "reading_order", "content_coverage"]
+    keys = ["heading_f1", "heading_level_acc", "list_item_recall", "reading_order", "content_coverage",
+            "text_order", "heading_f1_fuzzy", "heading_level_relative", "list_item_recall_fuzzy"]
     avg = {k: round(sum(r[1][k] for r in rows) / len(rows), 3) for k in keys}
     summary = {"model": args.model, "reasoning": args.reasoning, "documents": len(rows), "averages": avg,
                "pdfua_compiled": f"{compiled}/{len(rows)}", "cost_usd": round(cost, 5),
