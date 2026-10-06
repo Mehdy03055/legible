@@ -58,12 +58,20 @@ def make_chart(path):
 
 
 def compile_typ(name, src):
+    """Compile with the typst CLI if installed, else with the typst Python package."""
     typ = OUT / f"{name}.typ"
     pdf = OUT / f"{name}.pdf"
     typ.write_text(src)
-    r = subprocess.run(["typst", "compile", "--pdf-standard", "ua-1", str(typ), str(pdf)],
-                       capture_output=True, text=True)
-    return pdf, r
+    if shutil.which("typst"):
+        r = subprocess.run(["typst", "compile", "--pdf-standard", "ua-1", str(typ), str(pdf)],
+                           capture_output=True, text=True)
+        return pdf, r
+    import typst
+    try:
+        typst.compile(str(typ), output=str(pdf), pdf_standards="ua-1")
+        return pdf, subprocess.CompletedProcess([], 0, "", "")
+    except Exception as e:  # noqa: BLE001
+        return pdf, subprocess.CompletedProcess([], 1, "", str(e))
 
 
 def verapdf(pdf):
