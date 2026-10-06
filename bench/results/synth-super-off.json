@@ -5,19 +5,19 @@
   "documents": 6,
   "averages": {
    "heading_f1": 1.0,
-   "heading_level_acc": 0.972,
+   "heading_level_acc": 1.0,
    "list_item_recall": 1.0,
    "reading_order": 1.0,
    "content_coverage": 1.0,
    "text_order": 0.977,
    "heading_f1_fuzzy": 1.0,
-   "heading_level_relative": 0.972,
+   "heading_level_relative": 1.0,
    "list_item_recall_fuzzy": 1.0
   },
   "pdfua_compiled": "6/6",
-  "cost_usd": 0.00402,
-  "seconds": 10.3,
-  "date": "2026-10-07 00:28"
+  "cost_usd": 0.00416,
+  "seconds": 9.4,
+  "date": "2026-10-07 00:32"
  },
  "per_document": {
   "synth_000": {
@@ -61,14 +61,14 @@
   },
   "synth_003": {
    "heading_f1": 1.0,
-   "heading_level_acc": 0.8333333333333334,
+   "heading_level_acc": 1.0,
    "list_item_recall": 1.0,
    "reading_order": 1.0,
    "content_coverage": 1.0,
    "artifact_leak": false,
    "text_order": 0.9770114942528736,
    "heading_f1_fuzzy": 1.0,
-   "heading_level_relative": 0.8333333333333334,
+   "heading_level_relative": 1.0,
    "list_item_recall_fuzzy": 1.0,
    "pdfua_compiled": true
   },

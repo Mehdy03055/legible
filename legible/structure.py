@@ -20,7 +20,8 @@ Return ONE JSON object:
  "elements": [ ...in the order a human reads the document... ]
 }
 Element types:
- {"type":"heading","level":1-6,"block":"<id>"}
+ {"type":"heading","level":1-6,"blocks":["<id>", ...]} a heading may wrap onto several consecutive blocks
+                                                     (e.g. a title in two sizes): list them all
  {"type":"paragraph","blocks":["<id>", ...]}          consecutive blocks of the same paragraph, in order
  {"type":"list","ordered":false,"items":["<id>", ...]} one block per item
  {"type":"table","table":"<table id>","header_rows":1}
@@ -30,6 +31,8 @@ Element types:
 Rules:
 - Use every block id exactly once. Never invent ids. Do not output text.
 - Headings: judged from size, weight and role, not from numbering alone. Body text is never a heading.
+  A bold sentence that introduces a list ("... include:") is a paragraph, not a heading.
+  A section number in its own block ("3.2") belongs to the heading next to it.
   Levels follow the visual hierarchy: the largest heading is level 1; never skip a level.
 - Reading order: items are listed in a probable reading order computed from the layout (columns detected).
   Keep that order unless it is clearly wrong. For multi-column pages, finish a column before the next one.

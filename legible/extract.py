@@ -284,14 +284,24 @@ def _vector_figures(page, words, avoid):
 
 # ---------- blocks ----------
 
+def _body_size(segments):
+    """Most common text size, weighted by characters: the size of running text."""
+    sizes = Counter()
+    for s in segments:
+        sizes[round(s["size"])] += len(s["text"])
+    return sizes.most_common(1)[0][0] if sizes else 10
+
+
 def _blocks(segments):
     """Segments → blocks: same style, horizontally overlapping, vertically close, and no
     paragraph break. A break is: a sentence ending on a short line, a first-line indent,
     or a line ending well before the margin followed by a capitalised line (stacked
     phrases such as an outline or a list without bullets)."""
     blocks = []
+    body = _body_size(segments)
     for s in sorted(segments, key=lambda s: (s["top"], s["x0"])):
         target = None
+        is_body = s["size"] <= body + 0.6 and not s["bold"]
         if not BULLET_RE.match(s["text"]):
             for b in reversed(blocks[-12:]):
                 same_style = abs(b["size"] - s["size"]) < 0.6 and b["bold"] == s["bold"] and b["italic"] == s["italic"]
@@ -305,7 +315,8 @@ def _blocks(segments):
                 short = b["last_x1"] < max(b["x1"], s["x1"]) - 2.5 * s["size"]
                 very_short = b["last_x1"] < max(b["x1"], s["x1"]) - 0.25 * width
                 indented = s["x0"] > b["x0"] + 1.2 * s["size"]
-                if not continues and ((ended and (short or indented)) or (very_short and b["lines"] >= 1)):
+                # stacked short lines split only in running text: a title wraps on short lines too
+                if not continues and ((ended and (short or indented)) or (is_body and very_short)):
                     break
                 target = b
                 break
