@@ -1,0 +1,97 @@
+{
+ "org": "Ville de Saint-Aubin",
+ "title": "Ordre du jour du conseil municipal",
+ "lang": "fr",
+ "elements": [
+  {
+   "type": "heading",
+   "level": 1,
+   "text": "Ordre du jour du conseil municipal"
+  },
+  {
+   "type": "paragraph",
+   "text": "Le montant est calculé en fonction de la composition du foyer et des revenus de l'année précédente. Le dossier doit être déposé complet au plus tard un mois avant la date souhaitée."
+  },
+  {
+   "type": "heading",
+   "level": 2,
+   "text": "1. Finances"
+  },
+  {
+   "type": "paragraph",
+   "text": "La commission se réunit chaque premier mardi du mois en salle du conseil."
+  },
+  {
+   "type": "heading",
+   "level": 2,
+   "text": "2. Urbanisme"
+  },
+  {
+   "type": "paragraph",
+   "text": "Une réponse vous sera adressée par courrier dans un délai de trois semaines."
+  },
+  {
+   "type": "table",
+   "header_rows": 1,
+   "rows": [
+    [
+     "Composition du foyer",
+     "Plafond mensuel",
+     "Aide maximale"
+    ],
+    [
+     "1 personne",
+     "1250 €",
+     "85 €"
+    ],
+    [
+     "2 personnes",
+     "1600 €",
+     "110 €"
+    ],
+    [
+     "3 personnes",
+     "1950 €",
+     "135 €"
+    ]
+   ]
+  },
+  {
+   "type": "heading",
+   "level": 2,
+   "text": "3. Vie associative"
+  },
+  {
+   "type": "paragraph",
+   "text": "Cette aide est destinée aux foyers dont les ressources ne dépassent pas les plafonds indiqués ci-dessous. Le dossier doit être déposé complet au plus tard un mois avant la date souhaitée."
+  },
+  {
+   "type": "heading",
+   "level": 3,
+   "text": "À savoir"
+  },
+  {
+   "type": "paragraph",
+   "text": "Une réponse vous sera adressée par courrier dans un délai de trois semaines. En cas de changement de situation, vous devez en informer le service dans les meilleurs délais."
+  },
+  {
+   "type": "heading",
+   "level": 2,
+   "text": "4. Questions diverses"
+  },
+  {
+   "type": "paragraph",
+   "text": "En cas de changement de situation, vous devez en informer le service dans les meilleurs délais. Le dossier doit être déposé complet au plus tard un mois avant la date souhaitée. La commission se réunit chaque premier mardi du mois en salle du conseil."
+  },
+  {
+   "type": "heading",
+   "level": 3,
+   "text": "À savoir"
+  },
+  {
+   "type": "paragraph",
+   "text": "Le dossier doit être déposé complet au plus tard un mois avant la date souhaitée. Cette aide est destinée aux foyers dont les ressources ne dépassent pas les plafonds indiqués ci-dessous."
+  }
+ ],
+ "layout": "two_columns"
+}

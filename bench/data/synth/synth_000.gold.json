@@ -1,0 +1,95 @@
+{
+ "org": "Ville de Saint-Aubin",
+ "title": "Inscription à la restauration scolaire",
+ "lang": "fr",
+ "elements": [
+  {
+   "type": "heading",
+   "level": 1,
+   "text": "Inscription à la restauration scolaire"
+  },
+  {
+   "type": "paragraph",
+   "text": "Les informations recueillies font l'objet d'un traitement destiné à l'instruction de votre demande. Cette aide est destinée aux foyers dont les ressources ne dépassent pas les plafonds indiqués ci-dessous."
+  },
+  {
+   "type": "heading",
+   "level": 2,
+   "text": "1. Qui peut s'inscrire"
+  },
+  {
+   "type": "paragraph",
+   "text": "La commission se réunit chaque premier mardi du mois en salle du conseil."
+  },
+  {
+   "type": "list",
+   "ordered": false,
+   "items": [
+    "L'attestation de la caisse d'allocations familiales",
+    "Une pièce d'identité en cours de validité",
+    "Le dernier avis d'imposition",
+    "Le formulaire signé et daté"
+   ]
+  },
+  {
+   "type": "heading",
+   "level": 2,
+   "text": "2. Tarifs"
+  },
+  {
+   "type": "paragraph",
+   "text": "Les informations recueillies font l'objet d'un traitement destiné à l'instruction de votre demande."
+  },
+  {
+   "type": "heading",
+   "level": 2,
+   "text": "3. Documents nécessaires"
+  },
+  {
+   "type": "paragraph",
+   "text": "Les services municipaux restent à votre disposition pour vous accompagner dans vos démarches."
+  },
+  {
+   "type": "list",
+   "ordered": false,
+   "items": [
+    "Un relevé d'identité bancaire",
+    "Une pièce d'identité en cours de validité",
+    "L'attestation de la caisse d'allocations familiales",
+    "Le formulaire signé et daté",
+    "Un justificatif de domicile de moins de trois mois"
+   ]
+  },
+  {
+   "type": "heading",
+   "level": 2,
+   "text": "4. Calendrier"
+  },
+  {
+   "type": "paragraph",
+   "text": "Les justificatifs doivent dater de moins de trois mois à la date du dépôt. Les informations recueillies font l'objet d'un traitement destiné à l'instruction de votre demande. Cette aide est destinée aux foyers dont les ressources ne dépassent pas les plafonds indiqués ci-dessous."
+  },
+  {
+   "type": "table",
+   "header_rows": 1,
+   "rows": [
+    [
+     "Composition du foyer",
+     "Plafond mensuel",
+     "Aide maximale"
+    ],
+    [
+     "1 personne",
+     "1250 €",
+     "85 €"
+    ],
+    [
+     "2 personnes",
+     "1600 €",
+     "110 €"
+    ]
+   ]
+  }
+ ],
+ "layout": "single"
+}

@@ -1,0 +1,105 @@
+{
+ "org": "Centre communal d'action sociale de Montreuil-Bellay",
+ "title": "Guide de la collecte des déchets",
+ "lang": "fr",
+ "elements": [
+  {
+   "type": "heading",
+   "level": 1,
+   "text": "Guide de la collecte des déchets"
+  },
+  {
+   "type": "paragraph",
+   "text": "Le montant est calculé en fonction de la composition du foyer et des revenus de l'année précédente. Tout dossier incomplet sera retourné au demandeur sans être instruit."
+  },
+  {
+   "type": "heading",
+   "level": 2,
+   "text": "1. Jours de collecte"
+  },
+  {
+   "type": "paragraph",
+   "text": "La commission se réunit chaque premier mardi du mois en salle du conseil. Le montant est calculé en fonction de la composition du foyer et des revenus de l'année précédente."
+  },
+  {
+   "type": "heading",
+   "level": 2,
+   "text": "2. Tri sélectif"
+  },
+  {
+   "type": "paragraph",
+   "text": "Les informations recueillies font l'objet d'un traitement destiné à l'instruction de votre demande. Les services municipaux restent à votre disposition pour vous accompagner dans vos démarches."
+  },
+  {
+   "type": "table",
+   "header_rows": 1,
+   "rows": [
+    [
+     "Composition du foyer",
+     "Plafond mensuel",
+     "Aide maximale"
+    ],
+    [
+     "1 personne",
+     "1250 €",
+     "85 €"
+    ],
+    [
+     "2 personnes",
+     "1600 €",
+     "110 €"
+    ]
+   ]
+  },
+  {
+   "type": "heading",
+   "level": 2,
+   "text": "3. Encombrants"
+  },
+  {
+   "type": "paragraph",
+   "text": "Tout dossier incomplet sera retourné au demandeur sans être instruit."
+  },
+  {
+   "type": "table",
+   "header_rows": 1,
+   "rows": [
+    [
+     "Composition du foyer",
+     "Plafond mensuel",
+     "Aide maximale"
+    ],
+    [
+     "1 personne",
+     "1250 €",
+     "85 €"
+    ],
+    [
+     "2 personnes",
+     "1600 €",
+     "110 €"
+    ],
+    [
+     "3 personnes",
+     "1950 €",
+     "135 €"
+    ],
+    [
+     "4 personnes",
+     "2300 €",
+     "160 €"
+    ]
+   ]
+  },
+  {
+   "type": "heading",
+   "level": 2,
+   "text": "4. Déchetterie"
+  },
+  {
+   "type": "paragraph",
+   "text": "Cette aide est destinée aux foyers dont les ressources ne dépassent pas les plafonds indiqués ci-dessous."
+  }
+ ],
+ "layout": "single"
+}

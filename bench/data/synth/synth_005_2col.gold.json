@@ -1,0 +1,72 @@
+{
+ "org": "Département de la Haute-Vienne",
+ "title": "Inscription à la restauration scolaire",
+ "lang": "fr",
+ "elements": [
+  {
+   "type": "heading",
+   "level": 1,
+   "text": "Inscription à la restauration scolaire"
+  },
+  {
+   "type": "paragraph",
+   "text": "Le montant est calculé en fonction de la composition du foyer et des revenus de l'année précédente. Les justificatifs doivent dater de moins de trois mois à la date du dépôt."
+  },
+  {
+   "type": "heading",
+   "level": 2,
+   "text": "1. Qui peut s'inscrire"
+  },
+  {
+   "type": "paragraph",
+   "text": "Tout dossier incomplet sera retourné au demandeur sans être instruit."
+  },
+  {
+   "type": "heading",
+   "level": 2,
+   "text": "2. Tarifs"
+  },
+  {
+   "type": "paragraph",
+   "text": "Une réponse vous sera adressée par courrier dans un délai de trois semaines. Les justificatifs doivent dater de moins de trois mois à la date du dépôt. Tout dossier incomplet sera retourné au demandeur sans être instruit."
+  },
+  {
+   "type": "list",
+   "ordered": false,
+   "items": [
+    "Le formulaire signé et daté",
+    "L'attestation de la caisse d'allocations familiales",
+    "Un relevé d'identité bancaire",
+    "Le dernier avis d'imposition"
+   ]
+  },
+  {
+   "type": "heading",
+   "level": 2,
+   "text": "3. Documents nécessaires"
+  },
+  {
+   "type": "paragraph",
+   "text": "Les informations recueillies font l'objet d'un traitement destiné à l'instruction de votre demande. Le dossier doit être déposé complet au plus tard un mois avant la date souhaitée."
+  },
+  {
+   "type": "heading",
+   "level": 2,
+   "text": "4. Calendrier"
+  },
+  {
+   "type": "paragraph",
+   "text": "Les informations recueillies font l'objet d'un traitement destiné à l'instruction de votre demande. Cette aide est destinée aux foyers dont les ressources ne dépassent pas les plafonds indiqués ci-dessous. Les services municipaux restent à votre disposition pour vous accompagner dans vos démarches."
+  },
+  {
+   "type": "list",
+   "ordered": false,
+   "items": [
+    "Un relevé d'identité bancaire",
+    "Le dernier avis d'imposition",
+    "Une pièce d'identité en cours de validité"
+   ]
+  }
+ ],
+ "layout": "two_columns"
+}

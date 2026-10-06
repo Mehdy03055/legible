@@ -1,0 +1,88 @@
+{
+ "org": "Ville de Saint-Aubin",
+ "title": "Guide de la collecte des déchets",
+ "lang": "fr",
+ "elements": [
+  {
+   "type": "heading",
+   "level": 1,
+   "text": "Guide de la collecte des déchets"
+  },
+  {
+   "type": "paragraph",
+   "text": "En cas de changement de situation, vous devez en informer le service dans les meilleurs délais. Le montant est calculé en fonction de la composition du foyer et des revenus de l'année précédente."
+  },
+  {
+   "type": "heading",
+   "level": 2,
+   "text": "1. Jours de collecte"
+  },
+  {
+   "type": "paragraph",
+   "text": "Les informations recueillies font l'objet d'un traitement destiné à l'instruction de votre demande. Une réponse vous sera adressée par courrier dans un délai de trois semaines. Cette aide est destinée aux foyers dont les ressources ne dépassent pas les plafonds indiqués ci-dessous."
+  },
+  {
+   "type": "heading",
+   "level": 2,
+   "text": "2. Tri sélectif"
+  },
+  {
+   "type": "paragraph",
+   "text": "Tout dossier incomplet sera retourné au demandeur sans être instruit. Le dossier doit être déposé complet au plus tard un mois avant la date souhaitée."
+  },
+  {
+   "type": "heading",
+   "level": 2,
+   "text": "3. Encombrants"
+  },
+  {
+   "type": "paragraph",
+   "text": "Les services municipaux restent à votre disposition pour vous accompagner dans vos démarches."
+  },
+  {
+   "type": "heading",
+   "level": 3,
+   "text": "Cas particuliers"
+  },
+  {
+   "type": "paragraph",
+   "text": "Les services municipaux restent à votre disposition pour vous accompagner dans vos démarches. Les informations recueillies font l'objet d'un traitement destiné à l'instruction de votre demande."
+  },
+  {
+   "type": "heading",
+   "level": 2,
+   "text": "4. Déchetterie"
+  },
+  {
+   "type": "paragraph",
+   "text": "En cas de changement de situation, vous devez en informer le service dans les meilleurs délais. Le dossier doit être déposé complet au plus tard un mois avant la date souhaitée."
+  },
+  {
+   "type": "table",
+   "header_rows": 1,
+   "rows": [
+    [
+     "Composition du foyer",
+     "Plafond mensuel",
+     "Aide maximale"
+    ],
+    [
+     "1 personne",
+     "1250 €",
+     "85 €"
+    ],
+    [
+     "2 personnes",
+     "1600 €",
+     "110 €"
+    ],
+    [
+     "3 personnes",
+     "1950 €",
+     "135 €"
+    ]
+   ]
+  }
+ ],
+ "layout": "single"
+}

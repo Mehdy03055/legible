@@ -17,3 +17,6 @@ data/raw/
 
 # os
 .DS_Store
+
+# generated benchmark inputs (re-create with: python -m bench.synth)
+bench/data/synth/*.pdf
