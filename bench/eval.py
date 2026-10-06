@@ -163,6 +163,7 @@ def main():
                           json.loads((out / "extracted.json").read_text()))
         s = score(gold_units(gold), pred)
         s["pdfua_compiled"] = rep["compile"]["ok"]
+        s["verapdf_compliant"] = bool(rep.get("verapdf", {}).get("compliant"))
         compiled += rep["compile"]["ok"]
         cost += rep["structure"]["cost_usd"]
         secs += rep["total_s"]
@@ -175,7 +176,8 @@ def main():
     keys = ["heading_f1", "heading_level_acc", "list_item_recall", "reading_order", "content_coverage",
             "text_order", "heading_f1_fuzzy", "heading_level_relative", "list_item_recall_fuzzy"]
     avg = {k: round(sum(r[1][k] for r in rows) / len(rows), 3) for k in keys}
-    summary = {"model": args.model, "reasoning": args.reasoning, "order": args.order, "documents": len(rows), "averages": avg,
+    vera = sum(1 for r in rows if r[1].get("verapdf_compliant"))
+    summary = {"verapdf_compliant": f"{vera}/{len(rows)}", "model": args.model, "reasoning": args.reasoning, "order": args.order, "documents": len(rows), "averages": avg,
                "pdfua_compiled": f"{compiled}/{len(rows)}", "cost_usd": round(cost, 5),
                "seconds": round(secs, 1), "date": time.strftime("%Y-%m-%d %H:%M")}
     print("\nMOYENNES", json.dumps(summary, ensure_ascii=False))

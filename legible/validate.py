@@ -1,18 +1,30 @@
 """Validation: veraPDF (PDF/UA-1) when installed, plus structural checks we can always run."""
 import json
+import os
 import shutil
 import subprocess
 from collections import Counter
+from pathlib import Path
 
 from pypdf import PdfReader
 
 
+def _verapdf_exe():
+    for cand in (os.environ.get("VERAPDF"), shutil.which("verapdf"), str(Path.home() / ".local/verapdf/verapdf")):
+        if cand and Path(cand).exists():
+            return cand
+    return None
+
+
 def verapdf(pdf_path):
-    exe = shutil.which("verapdf")
+    exe = _verapdf_exe()
     if not exe:
         return {"available": False}
+    env = dict(os.environ)
+    if "JAVA_HOME" not in env and Path("/opt/homebrew/opt/openjdk").exists():
+        env["JAVA_HOME"] = "/opt/homebrew/opt/openjdk"     # veraPDF 1.30 needs a recent Java
     r = subprocess.run([exe, "--flavour", "ua1", "--format", "json", str(pdf_path)],
-                       capture_output=True, text=True, timeout=300)
+                       capture_output=True, text=True, timeout=300, env=env)
     try:
         report = json.loads(r.stdout)
         job = report["report"]["jobs"][0]
